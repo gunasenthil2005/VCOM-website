@@ -1,8 +1,17 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 
+/**
+ * True only when the server has what accounts need. A deployment without a
+ * database (e.g. a design demo) shows a notice instead of failing on submit.
+ */
+function backendConfigured() {
+  return Boolean(process.env.MONGODB_URI && process.env.AUTH_SECRET && process.env.OTP_HMAC_SECRET && process.env.CAPTCHA_SECRET_KEY);
+}
+
 /** Calm, animation-free frame for every authentication screen. */
 export function AuthShell({ title, intro, children, footer }: { title: string; intro?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
+  const ready = backendConfigured();
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(28rem,36rem)]">
       <aside className="relative hidden overflow-hidden bg-ink-2 lg:block" aria-hidden>
@@ -20,6 +29,11 @@ export function AuthShell({ title, intro, children, footer }: { title: string; i
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           <h1 className="text-4xl font-extrabold">{title}</h1>
           {intro && <div className="mt-3 text-[var(--fg-muted)]">{intro}</div>}
+          {!ready && (
+            <p role="status" className="mt-6 rounded-[var(--radius-control)] bg-warn/15 p-4 text-sm">
+              <strong>Accounts aren't switched on for this preview yet.</strong> You can look around the screens, but signing up and signing in will work once the database is connected.
+            </p>
+          )}
           <div className="mt-8">{children}</div>
           {footer && <div className="mt-8 text-sm text-[var(--fg-muted)]">{footer}</div>}
         </div>

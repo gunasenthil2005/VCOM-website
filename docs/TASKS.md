@@ -21,6 +21,8 @@ Status as of 2026-12-03. "Done" means the code is written. **Nothing has run aga
 ## Pending
 
 - [ ] Run `npm install`, `npm run typecheck`, `lint`, `test`, `build` and `test:e2e`, then fix anything they surface. This is the first thing to do.
+- [ ] Remove the temporary `typescript.ignoreBuildErrors` / `eslint.ignoreDuringBuilds` flags in `next.config.ts` once typecheck and lint pass.
+- [ ] Connect the database: Atlas user `vcom_prod_app`, then set the environment variables in Vercel (accounts are disabled on the preview deploy until then).
 - [ ] Phase 8: media uploads (Cloudinary signed upload + server-side verification of type, size, signature and owner folder), image/video posts, vertical short-video player (autoplay in view, mute, progress, swipe, lazy load), bookmarks, follow/unfollow, report content, comment UI on posts.
 - [ ] Phase 9: threads (create, vote, Hot/New/Top/Trending, nested replies), moderation tools (pin, remove, review reports, approve restricted members), global search with filters and history, trending searches, `activity7d` recompute job.
 - [ ] Phase 10: messaging (conversations, requests, polling, read status, search, deletion rules, block/report).

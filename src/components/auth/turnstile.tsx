@@ -41,13 +41,16 @@ export function Turnstile({ action, onToken, resetKey = 0 }: { action: string; o
   const cb = useRef(onToken);
   cb.current = onToken;
 
+  const siteKey = process.env.NEXT_PUBLIC_CAPTCHA_SITE_KEY;
+
   useEffect(() => {
+    if (!siteKey) return; // not configured (e.g. a preview deploy without settings)
     let cancelled = false;
     loadScript()
       .then(() => {
         if (cancelled || !el.current || !window.turnstile) return;
         widget.current = window.turnstile.render(el.current, {
-          sitekey: process.env.NEXT_PUBLIC_CAPTCHA_SITE_KEY,
+          sitekey: siteKey,
           action,
           theme: "auto",
           "refresh-expired": "auto",
@@ -62,7 +65,7 @@ export function Turnstile({ action, onToken, resetKey = 0 }: { action: string; o
       if (widget.current && window.turnstile) window.turnstile.remove(widget.current);
       widget.current = null;
     };
-  }, [action]);
+  }, [action, siteKey]);
 
   useEffect(() => {
     if (resetKey && widget.current && window.turnstile) {
@@ -71,5 +74,8 @@ export function Turnstile({ action, onToken, resetKey = 0 }: { action: string; o
     }
   }, [resetKey]);
 
+  if (!siteKey) {
+    return <p className="rounded-[var(--radius-control)] p-4 text-sm text-[var(--fg-muted)] ring-1 ring-[var(--line)]">Human verification appears here once it's configured.</p>;
+  }
   return <div ref={el} className="min-h-[65px]" aria-label="Human verification" />;
 }
