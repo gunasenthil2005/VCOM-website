@@ -43,12 +43,14 @@ export const POST = publicRoute(async ({ req, ip }) => {
     case "register": {
       const u = await activateRegistration(userId, (ch.channel ?? "email") as "email" | "phone", meta);
       if (!u) throw new ApiError("conflict", "We couldn't finish creating this account. Please sign in or start again.");
-      return ok({ next: "/discover" });
+      // New accounts pick interests first (Spectra onboarding).
+      return ok({ next: "/interests" });
     }
     case "login": {
       const r = await completeLogin(userId, !!ch.rememberMe, meta);
       if (!r) throw new ApiError("invalid_credentials", INVALID_CREDENTIALS);
-      return ok({ next: r.restored ? "/discover?restored=1" : "/discover" });
+      // Spectra home; it sends people without saved interests to /interests itself.
+      return ok({ next: "/home" });
     }
     case "reset": {
       const token = randomToken(32);

@@ -20,6 +20,9 @@ Status as of 2026-12-03. "Done" means the code is written. **Nothing has run aga
 
 ## Pending
 
+- [ ] Spectra screens still use sample data and `localStorage` (`src/spectra/lib/data.ts`, `search.ts`, `storage.ts`) and a demo user (`src/spectra/lib/brand.ts`). Wire them to the VCOM APIs: posts, likes, follows, interests, notifications, and the signed-in user.
+- [ ] Add a "Log out" entry to the Spectra profile or sidebar. Until then, sign out at `/settings/security`. This is left out because the brief was not to change the Spectra UI.
+
 - [ ] Run `npm install`, `npm run typecheck`, `lint`, `test`, `build` and `test:e2e`, then fix anything they surface. This is the first thing to do.
 - [ ] Turn CAPTCHA back on: fix the Turnstile widget hostname/keys, set `NEXT_PUBLIC_CAPTCHA_ENABLED=true` in Vercel and redeploy.
 - [ ] Remove the temporary `typescript.ignoreBuildErrors` / `eslint.ignoreDuringBuilds` flags in `next.config.ts` once typecheck and lint pass.

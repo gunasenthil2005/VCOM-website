@@ -21,6 +21,15 @@ flowchart TD
 
 The browser never talks to MongoDB. Every read goes through a server component or a route handler, and every write goes through a route handler.
 
+## Two root layouts (since 0.2.0)
+
+| Group | Routes | Look |
+|---|---|---|
+| `src/app/(vcom)` | `/`, `/auth/*`, `/about`, `/legal/*`, `/discover`, `/communities`, `/settings/security`, `/profile/[username]`, planned sections | VCOM design system (Bricolage/Atkinson, ink/signal) |
+| `src/app/(spectra)` | `/interests`, `/home`, `/explore`, `/category/[slug]`, `/upload`, `/notifications`, `/profile` | Spectra design (Sora/Manrope, ink/accent), unchanged |
+
+Moving between the two groups is a full page load, so their CSS never mixes. `src/app/api` is shared. Spectra's code lives in `src/spectra/`.
+
 ## Folder structure
 
 ```

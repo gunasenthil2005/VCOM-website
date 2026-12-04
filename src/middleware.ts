@@ -11,7 +11,7 @@ import { NextResponse, type NextRequest } from "next/server";
  *     session check happens server-side in every page/route (getAuth()).
  */
 const SESSION_COOKIES = ["__Host-vcom_session", "vcom_session"];
-const PROTECTED_PREFIXES = ["/home", "/discover", "/explore", "/search", "/communities", "/threads", "/create", "/notifications", "/messages", "/bookmarks", "/profile", "/settings"];
+const PROTECTED_PREFIXES = ["/home", "/interests", "/upload", "/category", "/discover", "/explore", "/search", "/communities", "/threads", "/create", "/notifications", "/messages", "/bookmarks", "/profile", "/settings"];
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function sameOrigin(req: NextRequest): boolean {
@@ -54,8 +54,9 @@ export function middleware(req: NextRequest) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://res.cloudinary.com",
-    "media-src 'self' blob: https://res.cloudinary.com",
+    // Spectra sample media: picsum (redirects to fastly.picsum.photos), pravatar avatars, Google sample clips.
+    "img-src 'self' data: blob: https://res.cloudinary.com https://picsum.photos https://fastly.picsum.photos https://i.pravatar.cc",
+    "media-src 'self' blob: https://res.cloudinary.com https://commondatastorage.googleapis.com",
     "font-src 'self' data:",
     "connect-src 'self' https://api.cloudinary.com https://challenges.cloudflare.com",
     "frame-src https://challenges.cloudflare.com",

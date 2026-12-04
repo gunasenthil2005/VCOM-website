@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 — 2026-12-04 (branch `feature/spectra-app`)
+
+### Added
+- **Spectra app integrated as VCOM's signed-in experience** (from `spectra-app.zip`, kept in `archive/`): interest onboarding (`/interests`), home feed (`/home`), explore and search (`/explore`), category pages (`/category/[slug]`), vertical video player, upload UI (`/upload`), notifications (`/notifications`) and profile (`/profile`). The UI is unchanged; only the app name changed from Spectra to VCOM.
+- `src/app/(spectra)/layout.tsx`: Spectra's root layout, plus request-time rendering (CSP nonce) and a server-side VCOM session check.
+
+### Changed
+- Two root layouts: `src/app/(vcom)` (landing, auth, legal, communities, settings) and `src/app/(spectra)` (signed-in app). Each loads only its own fonts and CSS, so neither design affects the other.
+- Spectra's shared code lives in `src/spectra/` (components, context, lib, types). Only import paths changed, so names like `Button.tsx`/`button.tsx` can't clash on Windows or macOS.
+- After verifying a new account, users go to `/interests`; after login, to `/home`.
+- Removed VCOM's own `/home`, `/explore` and `/notifications` pages (Spectra's replace them).
+- CSP allows Spectra's sample media hosts (picsum.photos, fastly.picsum.photos, i.pravatar.cc, commondatastorage.googleapis.com).
+- Added `framer-motion` (used by Spectra).
+
 ## 0.1.5 — 2026-12-04
 
 ### Added
