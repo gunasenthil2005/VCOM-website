@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import { ApiError, authedRoute, ok, parseJson } from "@/lib/api/handler";
 import { objectIdSchema } from "@/lib/validation/schemas";
 import { Comment, Notification, Post, User } from "@/models";
+import { notificationAllowed } from "@/services/profile";
 
 export const runtime = "nodejs";
 
@@ -46,7 +47,7 @@ export const POST = authedRoute<{ id: string }>(async ({ req, auth, params }) =>
   await Post.updateOne({ _id: id }, { $inc: { commentCount: 1 } });
 
   const notify = parentAuthor ?? post.authorId;
-  if (String(notify) !== String(auth.user._id)) {
+  if (String(notify) !== String(auth.user._id) && (await notificationAllowed(notify, "comments"))) {
     await Notification.create({
       userId: notify, type: parentAuthor ? "reply" : "comment", actorId: auth.user._id, targetType: "post", targetId: id,
       text: `@${auth.user.username} ${parentAuthor ? "replied to your comment" : "commented on your post"}.`,

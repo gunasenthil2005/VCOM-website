@@ -1,6 +1,7 @@
 import { ApiError, authedRoute, ok } from "@/lib/api/handler";
 import { objectIdSchema } from "@/lib/validation/schemas";
 import { Like, Notification, Post } from "@/models";
+import { notificationAllowed } from "@/services/profile";
 
 export const runtime = "nodejs";
 
@@ -16,7 +17,7 @@ export const POST = authedRoute<{ id: string }>(async ({ auth, params }) => {
     throw e;
   }
   const updated = await Post.findByIdAndUpdate(id, { $inc: { likeCount: 1 } }, { new: true }).select("likeCount").lean();
-  if (String(post.authorId) !== String(auth.user._id)) {
+  if (String(post.authorId) !== String(auth.user._id) && (await notificationAllowed(post.authorId, "likes"))) {
     await Notification.create({ userId: post.authorId, type: "like", actorId: auth.user._id, targetType: "post", targetId: id, text: `@${auth.user.username} liked your post.` });
   }
   return ok({ liked: true, likeCount: updated?.likeCount ?? 0 });

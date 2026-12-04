@@ -26,6 +26,23 @@ profileSchema.index({ userId: 1 }, { unique: true });
 export type ProfileDoc = InferSchemaType<typeof profileSchema> & { _id: mongoose.Types.ObjectId };
 export const Profile = model<ProfileDoc>("Profile", profileSchema);
 
+/* profile_images — the user's profile picture, stored in MongoDB --------
+ * One document per user (unique userId), so replacing a picture overwrites it.
+ * Images are resized in the browser to at most 512x512 and capped at 1 MB here,
+ * well under MongoDB's 16 MB document limit, so GridFS isn't needed. */
+const profileImageSchema = new Schema(
+  {
+    userId: { type: ObjectId, ref: "User", required: true },
+    contentType: { type: String, enum: ["image/jpeg", "image/png", "image/webp"], required: true },
+    data: { type: Buffer, required: true },
+    size: { type: Number, required: true },
+  },
+  { collection: "profile_images", timestamps: true },
+);
+profileImageSchema.index({ userId: 1 }, { unique: true });
+export type ProfileImageDoc = InferSchemaType<typeof profileImageSchema> & { _id: mongoose.Types.ObjectId };
+export const ProfileImage = model<ProfileImageDoc>("ProfileImage", profileImageSchema);
+
 /* followers ------------------------------------------------------------ */
 const followerSchema = new Schema(
   {

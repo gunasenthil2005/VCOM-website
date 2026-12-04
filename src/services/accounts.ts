@@ -28,7 +28,9 @@ export async function activateRegistration(userId: Types.ObjectId, channel: Chan
     recordPasswordHistory(userId, user.passwordHash),
   ]);
   await createSession(userId, { rememberMe: false, ...meta });
+  await User.updateOne({ _id: userId }, { lastLoginAt: new Date() });
   await logSecurity("account_activated", { userId, ...meta });
+  await logSecurity("password_set", { userId, ...meta });
   // Confirmation message; a delivery failure must not undo a successful sign-up.
   const to = channel === "email" ? user.email : user.phone;
   if (to) await sendWelcome(channel, to, user.fullName, user.username).catch((e) => console.error("[vcom] welcome delivery failed", (e as Error).message));

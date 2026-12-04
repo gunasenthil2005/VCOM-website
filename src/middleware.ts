@@ -11,7 +11,7 @@ import { NextResponse, type NextRequest } from "next/server";
  *     session check happens server-side in every page/route (getAuth()).
  */
 const SESSION_COOKIES = ["__Host-vcom_session", "vcom_session"];
-const PROTECTED_PREFIXES = ["/home", "/interests", "/upload", "/category", "/discover", "/explore", "/search", "/communities", "/threads", "/create", "/notifications", "/messages", "/bookmarks", "/profile", "/settings"];
+const PROTECTED_PREFIXES = ["/home", "/interests", "/upload", "/category", "/account", "/discover", "/explore", "/search", "/communities", "/threads", "/create", "/notifications", "/messages", "/bookmarks", "/profile", "/settings"];
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 /**

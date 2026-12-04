@@ -107,6 +107,7 @@ export const SECURITY_EVENTS = [
   "logout", "logout_all", "session_revoked", "otp_failed", "otp_locked", "password_changed",
   "password_reset", "account_deletion_requested", "account_deletion_cancelled", "account_restored",
   "suspicious_login", "registration_existing_contact",
+  "password_set", "profile_updated", "username_changed", "avatar_updated", "preferences_updated",
 ] as const;
 const securityLogSchema = new Schema(
   {

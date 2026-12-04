@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import type { CategoryId, Video } from "@/spectra/types";
 import { useApp } from "@/spectra/context/AppProvider";
 import { creators, getCategory, trendingIn, videosByCategory, videosByCreators } from "@/spectra/lib/data";
-import { CURRENT_USER } from "@/spectra/lib/brand";
+import { useCurrentUser } from "@/spectra/context/CurrentUser";
 import { greeting } from "@/spectra/lib/utils";
 import { EmptyState } from "@/spectra/components/ui/EmptyState";
 import { FeedTabs, type FeedTab } from "@/spectra/components/home/FeedTabs";
@@ -50,7 +50,8 @@ export default function HomePage() {
     setTab(id);
   };
 
-  const firstName = CURRENT_USER.name.split(" ")[0];
+  const { me } = useCurrentUser();
+  const firstName = me.fullName.split(" ")[0];
 
   return (
     <div>

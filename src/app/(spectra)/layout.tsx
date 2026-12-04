@@ -5,6 +5,8 @@ import { APP_NAME, APP_TAGLINE } from "@/spectra/lib/brand";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth/session";
+import { getMeSummary } from "@/services/profile";
+import { CurrentUserProvider } from "@/spectra/context/CurrentUser";
 import "./globals.css";
 
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
@@ -32,11 +34,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await headers();
   const auth = await getAuth().catch(() => null);
   if (!auth) redirect("/auth/login");
+  const me = await getMeSummary(auth.user._id);
+  if (!me) redirect("/auth/login");
 
   return (
     <html lang="en" className={`${sora.variable} ${manrope.variable}`}>
       <body className="min-h-dvh">
-        <AppProvider>{children}</AppProvider>
+        <CurrentUserProvider initial={me}>
+          <AppProvider>{children}</AppProvider>
+        </CurrentUserProvider>
       </body>
     </html>
   );
