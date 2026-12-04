@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-04
+
+### Changed
+- MongoDB setup is now automatic: `autoIndex` is on in production (additive `createIndex`), and the default categories are inserted on first read if missing. A fresh Atlas database works without running `db:indexes` or `db:seed`.
+
 ## 0.1.0 — 2026-12-03
 
 ### Added

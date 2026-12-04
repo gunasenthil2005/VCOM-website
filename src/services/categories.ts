@@ -1,14 +1,37 @@
 import "server-only";
 import type { Types } from "mongoose";
 import { Category, UserInterest } from "@/models";
+import { DEFAULT_CATEGORIES } from "@/config/categories";
 
 export type CategoryView = {
   id: string; slug: string; name: string; description: string; icon: string; hue: number;
   sensitive: boolean; communityCount: number; followerCount: number; trending: boolean; following: boolean;
 };
 
+let seeded = false;
+/**
+ * Inserts any missing default categories ($setOnInsert — existing documents are
+ * never modified or removed). Runs once per server instance, so a fresh database
+ * needs no manual seed step.
+ */
+async function ensureDefaultCategories() {
+  if (seeded) return;
+  await Category.bulkWrite(
+    DEFAULT_CATEGORIES.map((c, i) => ({
+      updateOne: {
+        filter: { slug: c.slug },
+        update: { $setOnInsert: { slug: c.slug, name: c.name, description: c.description, icon: c.icon, hue: c.hue, sensitive: "sensitive" in c ? c.sensitive : false, order: i } },
+        upsert: true,
+      },
+    })),
+    { ordered: false },
+  );
+  seeded = true;
+}
+
 /** Trending = top 5 categories by real 7-day activity (only when activity > 0). */
 export async function listCategories(userId?: Types.ObjectId): Promise<CategoryView[]> {
+  await ensureDefaultCategories();
   const [cats, mine] = await Promise.all([
     Category.find().sort({ order: 1 }).lean(),
     userId ? UserInterest.find({ userId }).select("categoryId").lean() : Promise.resolve([]),

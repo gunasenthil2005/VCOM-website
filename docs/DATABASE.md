@@ -2,7 +2,7 @@
 
 - **Databases:** `vcom_dev` and `vcom_prod`. Use separate Atlas database users per environment, each with `readWrite` on its own database only.
 - **Models:** `src/models/{user,auth,content,social}.ts`. All references use `ObjectId`.
-- **Indexes:** create them with `npm run db:indexes`. It only adds indexes and never drops anything. Auto-indexing is off in production.
+- **Indexes:** Mongoose `autoIndex` is on in every environment, so each model's indexes are created (additively, never dropped) the first time it is used. `npm run db:indexes` does the same on demand. Default categories are inserted on first read if missing (`$setOnInsert`, existing documents untouched).
 - **Connection:** `src/lib/mongodb/connect.ts` caches the connection on `globalThis` so Vercel serverless functions reuse it (pool size 10).
 - **Access:** only route handlers and server components touch the database. The browser never connects to MongoDB.
 

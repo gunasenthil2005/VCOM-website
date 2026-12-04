@@ -24,7 +24,7 @@ In development, without email or SMS keys, OTP codes are printed to the terminal
 2. **Database Access:** create two users, `vcom_dev_app` (readWrite on `vcom_dev`) and `vcom_prod_app` (readWrite on `vcom_prod`).
 3. **Network Access:** for local dev, add your IP. For Vercel, functions use dynamic IPs, so either allow `0.0.0.0/0` with a strong password, or use Vercel's Secure Compute / Atlas private endpoints on paid tiers.
 4. Copy the SRV connection string into `MONGODB_URI` and set `MONGODB_DB_NAME`.
-5. Run `npm run db:indexes` and `npm run db:seed` once per database.
+5. Optional: the app creates its indexes (additively) and inserts the default categories on first use, so a fresh database needs no manual step. You can still run `npm run db:indexes` and `npm run db:seed` yourself.
 
 ## 3. GitHub
 

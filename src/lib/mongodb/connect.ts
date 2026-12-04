@@ -21,13 +21,16 @@ mongoose.set("strictQuery", true);
 export async function connectDB(): Promise<typeof mongoose> {
   if (cache.conn) return cache.conn;
   if (!cache.promise) {
-    const { MONGODB_URI, MONGODB_DB_NAME, NODE_ENV } = env();
+    const { MONGODB_URI, MONGODB_DB_NAME } = env();
     cache.promise = mongoose.connect(MONGODB_URI, {
       dbName: MONGODB_DB_NAME,
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 8_000,
-      // Indexes are created by `npm run db:indexes`, not on every cold start in prod.
-      autoIndex: NODE_ENV !== "production",
+      // Mongoose calls createIndex() for every schema index when a model is first
+      // used. createIndex is idempotent and ADDITIVE (it never drops anything), so
+      // a fresh database gets its unique/TTL indexes without a manual step. On
+      // large production datasets, prefer `npm run db:indexes` and set this false.
+      autoIndex: true,
     });
   }
   try {
