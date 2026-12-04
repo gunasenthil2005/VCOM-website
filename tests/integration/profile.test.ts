@@ -23,7 +23,7 @@ function req(path: string, method: string, body?: unknown, contentType = "applic
   return new NextRequest(`http://localhost:3000${path}`, {
     method,
     headers: { "content-type": contentType, "x-forwarded-for": `198.51.100.${ip++}`, "user-agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/150.0" },
-    body: body === undefined ? undefined : body instanceof Uint8Array ? body : JSON.stringify(body),
+    body: (body === undefined ? undefined : body instanceof Uint8Array ? body : JSON.stringify(body)) as BodyInit | undefined,
   });
 }
 
