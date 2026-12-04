@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   VCOM design tokens — see docs/DESIGN_SYSTEM.md
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-ink: #17143a;
+  --color-ink-2: #221e52;
+  --color-ink-3: #2e2a66;
+  --color-paper: #f5f4ff;
+  --color-paper-2: #ebe9fb;
+  --color-signal: #5b5bf7;
+  --color-signal-strong: #4343e0;
+  --color-bloom: #ff4f9a;
+  --color-mint: #2fd6a6;
+  --color-haze: #a9a5cc;
+  --color-danger: #ff6b6b;
+  --color-warn: #ffc857;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale (1.25 major third) */
+  --text-xs: 0.8rem;
+  --text-sm: 0.9rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.563rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-4xl: 3.052rem;
+  --text-5xl: 3.815rem;
+  --text-hero: clamp(2.75rem, 6.5vw, 5.75rem);
+
+  /* Radii: hierarchy, not one value everywhere */
+  --radius-chip: 999px;
+  --radius-control: 0.75rem;
+  --radius-panel: 1.25rem;
+  --radius-stage: 2rem;
+
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 40px -18px rgb(10 6 40 / 0.55);
+  --shadow-focus: 0 0 0 3px var(--color-paper), 0 0 0 6px var(--color-signal);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 600ms;
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+
+:root {
+  --z-nav: 40;
+  --z-overlay: 60;
+  --z-modal: 70;
+  --z-toast: 80;
+  color-scheme: dark;
+  --bg: var(--color-ink);
+  --bg-raised: var(--color-ink-2);
+  --bg-sunk: #120f2e;
+  --fg: #f2f1ff;
+  --fg-muted: var(--color-haze);
+  --line: rgb(169 165 204 / 0.18);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: var(--color-paper);
+  --bg-raised: #ffffff;
+  --bg-sunk: var(--color-paper-2);
+  --fg: #17143a;
+  --fg-muted: #5a5688;
+  --line: rgb(23 20 58 / 0.12);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: var(--color-paper);
+    --bg-raised: #ffffff;
+    --bg-sunk: var(--color-paper-2);
+    --fg: #17143a;
+    --fg-muted: #5a5688;
+    --line: rgb(23 20 58 / 0.12);
+  }
+}
+
+html { background: var(--bg); color: var(--fg); }
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-control);
+}
+
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--color-signal); color: white; padding: 0.6rem 1rem; border-radius: var(--radius-control);
+}
+.skip-link:focus { top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hero headline entrance — the page's single orchestrated load moment */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(0.35em); clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 -10% 0); }
+}
+
+/* Skeleton shimmer (respects reduced motion via the rule above) */
+@keyframes vcom-shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-sunk) 25%, var(--bg-raised) 50%, var(--bg-sunk) 75%);
+  background-size: 200% 100%;
+  animation: vcom-shimmer 1.4s linear infinite;
+  border-radius: var(--radius-control);
+}

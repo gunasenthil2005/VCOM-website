@@ -1,0 +1,10 @@
+{
+  "name": "VCOM",
+  "short_name": "VCOM",
+  "description": "Short videos, community threads and messages around what you care about.",
+  "start_url": "/home",
+  "display": "standalone",
+  "background_color": "#17143a",
+  "theme_color": "#17143a",
+  "icons": [{ "src": "/icons/vcom.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
