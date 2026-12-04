@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5 — 2026-12-04
+
+### Added
+- Email via SMTP (e.g. your own Gmail with an App Password): set `SMTP_USER` and `SMTP_APP_PASSWORD`. It takes priority over Resend. Resend's test sender only delivers to the account owner, which caused the 403 at sign-up.
+- Welcome email ("Your VCOM account is ready") after a sign-up is verified. A delivery failure doesn't undo the sign-up.
+
 ## 0.1.4 — 2026-12-04
 
 ### Changed

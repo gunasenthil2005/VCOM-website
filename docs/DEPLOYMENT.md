@@ -49,7 +49,8 @@ Suggested branches: `feature/authentication`, `feature/security`, `feature/dashb
 | `MONGODB_URI` / `MONGODB_DB_NAME` | dev user / `vcom_dev` | prod user / `vcom_prod` |
 | `AUTH_SECRET`, `OTP_HMAC_SECRET` | random | **different** random values |
 | `NEXT_PUBLIC_CAPTCHA_SITE_KEY`, `CAPTCHA_SECRET_KEY` | test keys OK | real Turnstile keys (startup fails on test keys) |
-| `EMAIL_PROVIDER_API_KEY`, `EMAIL_FROM_ADDRESS` | optional | required |
+| `SMTP_USER`, `SMTP_APP_PASSWORD` | optional | Gmail address + App Password (free, ~500/day) |
+| `EMAIL_PROVIDER_API_KEY`, `EMAIL_FROM_ADDRESS` | optional | Resend alternative (needs a verified domain) |
 | `SMS_PROVIDER_ACCOUNT_SID`, `SMS_PROVIDER_API_KEY`, `SMS_SENDER_ID` | optional | required for phone sign-up |
 | `RATE_LIMIT_STORE_URL`, `RATE_LIMIT_STORE_TOKEN` | optional | optional (Upstash) |
 | `DEV_OTP_CONSOLE` | unset | **unset** (startup fails if true) |

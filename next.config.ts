@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   eslint: { ignoreDuringBuilds: true },
   poweredByHeader: false,
-  serverExternalPackages: ["@node-rs/argon2", "mongoose"],
+  serverExternalPackages: ["@node-rs/argon2", "mongoose", "nodemailer"],
   images: {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },

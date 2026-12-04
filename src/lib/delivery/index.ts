@@ -3,7 +3,9 @@ import { env } from "@/config/env";
 
 /**
  * Configurable delivery providers.
- *  - Email: Resend HTTP API (free tier) when EMAIL_PROVIDER_API_KEY is set.
+ *  - Email: SMTP (e.g. Gmail with an App Password) when SMTP_USER and
+ *           SMTP_APP_PASSWORD are set; otherwise the Resend HTTP API when
+ *           EMAIL_PROVIDER_API_KEY is set.
  *  - SMS:   Twilio Messages API when SMS_PROVIDER_* are set (paid / trial).
  *  - Dev:   when no provider is configured AND NODE_ENV=development AND
  *           DEV_OTP_CONSOLE=true, the message is printed to the server console.
@@ -22,8 +24,35 @@ function devConsole(channel: Channel, to: string, subject: string, text: string)
   console.info(`\n[vcom:DEV-ONLY ${channel}] to=${to}\n  ${subject}\n  ${text}\n`);
 }
 
+type Mailer = { sendMail: (m: Record<string, unknown>) => Promise<unknown> };
+let smtp: Mailer | null = null;
+
+async function viaSmtp(to: string, subject: string, text: string, html?: string) {
+  const e = env();
+  if (!smtp) {
+    const nodemailer = (await import("nodemailer")).default;
+    smtp = nodemailer.createTransport({
+      host: e.SMTP_HOST,
+      port: e.SMTP_PORT,
+      secure: e.SMTP_PORT === 465,
+      auth: { user: e.SMTP_USER, pass: e.SMTP_APP_PASSWORD },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
+    }) as Mailer;
+  }
+  try {
+    // Gmail only sends From the authenticated account, so default to it.
+    await smtp.sendMail({ from: e.EMAIL_FROM_ADDRESS || e.SMTP_USER, to, subject, text, html });
+  } catch (err) {
+    smtp = null;
+    throw new DeliveryUnavailableError(`smtp ${(err as { responseCode?: number }).responseCode ?? "error"}`);
+  }
+}
+
 export async function sendEmail(to: string, subject: string, text: string, html?: string) {
   const e = env();
+  if (e.SMTP_USER && e.SMTP_APP_PASSWORD) return viaSmtp(to, subject, text, html);
   if (!e.EMAIL_PROVIDER_API_KEY) return devConsole("email", to, subject, text);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -64,6 +93,19 @@ export async function sendOtp(channel: Channel, to: string, code: string, purpos
     await sendEmail(to, `${code} is your VCOM code`, text);
   } else {
     await sendSms(to, `VCOM: ${code} is your code to ${why}. Expires in 5 min. Don't share it.`);
+  }
+}
+
+export async function sendWelcome(channel: Channel, to: string, name: string, username: string) {
+  const first = name.split(" ")[0] || username;
+  if (channel === "email") {
+    await sendEmail(
+      to,
+      "Your VCOM account is ready",
+      `Hi ${first},\n\nYour VCOM account @${username} has been created and verified.\n\nPick a few topics you're into and your feed will fill up from there.\n\nIf you didn't create this account, reply to this email and we'll help you remove it.\n\n— VCOM`,
+    );
+  } else {
+    await sendSms(to, `VCOM: Welcome, ${first}! Your account @${username} is ready.`);
   }
 }
 

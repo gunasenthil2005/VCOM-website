@@ -2,7 +2,7 @@ import "server-only";
 import type { Types } from "mongoose";
 import { User, Profile, UserPreferences, Session, AccountDeletionRequest, Notification, type UserDoc } from "@/models";
 import type { Channel } from "@/lib/delivery";
-import { sendSecurityNotice } from "@/lib/delivery";
+import { sendSecurityNotice, sendWelcome } from "@/lib/delivery";
 import { createSession, logSecurity, revokeAllSessions } from "@/lib/auth/session";
 import { recordPasswordHistory } from "@/lib/security/password";
 
@@ -29,6 +29,9 @@ export async function activateRegistration(userId: Types.ObjectId, channel: Chan
   ]);
   await createSession(userId, { rememberMe: false, ...meta });
   await logSecurity("account_activated", { userId, ...meta });
+  // Confirmation message; a delivery failure must not undo a successful sign-up.
+  const to = channel === "email" ? user.email : user.phone;
+  if (to) await sendWelcome(channel, to, user.fullName, user.username).catch((e) => console.error("[vcom] welcome delivery failed", (e as Error).message));
   return user;
 }
 

@@ -17,7 +17,12 @@ const schema = z
     NEXT_PUBLIC_CAPTCHA_SITE_KEY: z.string().optional().default(""),
     CAPTCHA_SECRET_KEY: z.string().optional().default(""),
     EMAIL_PROVIDER_API_KEY: z.string().optional().default(""),
-    EMAIL_FROM_ADDRESS: z.string().optional().default("VCOM <no-reply@example.com>"),
+    SMTP_HOST: z.string().optional().default("smtp.gmail.com"),
+    SMTP_PORT: z.coerce.number().int().optional().default(465),
+    SMTP_USER: z.string().optional().default(""),
+    // Gmail shows App Passwords with spaces ("abcd efgh ijkl mnop"); strip them.
+    SMTP_APP_PASSWORD: z.string().optional().default("").transform((v) => v.replace(/\s+/g, "")),
+    EMAIL_FROM_ADDRESS: z.string().optional().default(""),
     SMS_PROVIDER_ACCOUNT_SID: z.string().optional().default(""),
     SMS_PROVIDER_API_KEY: z.string().optional().default(""),
     SMS_SENDER_ID: z.string().optional().default(""),
