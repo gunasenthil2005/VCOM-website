@@ -7,6 +7,7 @@
 - `src/app/(spectra)/layout.tsx`: Spectra's root layout, plus request-time rendering (CSP nonce) and a server-side VCOM session check.
 
 ### Changed
+- Type-check and lint now run during `next build` again (all clean). CSRF origin check accepts proxy-forwarded hosts.
 - Two root layouts: `src/app/(vcom)` (landing, auth, legal, communities, settings) and `src/app/(spectra)` (signed-in app). Each loads only its own fonts and CSS, so neither design affects the other.
 - Spectra's shared code lives in `src/spectra/` (components, context, lib, types). Only import paths changed, so names like `Button.tsx`/`button.tsx` can't clash on Windows or macOS.
 - After verifying a new account, users go to `/interests`; after login, to `/home`.

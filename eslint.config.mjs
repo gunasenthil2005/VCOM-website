@@ -9,6 +9,8 @@ const config = [
   {
     rules: {
       "no-console": ["warn", { allow: ["warn", "error", "info"] }],
+      // Apostrophes in JSX text render correctly; escaping them adds no safety.
+      "react/no-unescaped-entities": "off",
     },
   },
   { ignores: [".next/**", "node_modules/**", "coverage/**", "playwright-report/**"] },

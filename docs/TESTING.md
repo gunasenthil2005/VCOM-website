@@ -22,6 +22,20 @@ npm audit --omit=dev
 
 ## Results so far
 
+**2026-12-04, branch `feature/spectra-app`, run in a Vercel Sandbox (real `npm install`):**
+
+- `tsc --noEmit`: **0 errors**, after fixing 4: an argon2 const enum, two strict-index cases in Spectra's `data.ts` (type-only) and the test setup.
+- `next lint`: **no warnings or errors**. `react/no-unescaped-entities` is off; it only flagged apostrophes in text.
+- `vitest run`: **6 files, 42 tests passed**, including all integration tests against an in-memory MongoDB with real Argon2id.
+  - Timing test: invalid-login medians were 488.1, 477.4 and 471.7 ms (spread 16.5 ms).
+- `next build` with type-checking and linting enabled: **passed**. The temporary ignore flags are removed.
+- End-to-end in a browser against `next dev` with an in-memory MongoDB:
+  - register → OTP (dev console) → `/interests` (Spectra) → pick 3 → `/home` (Spectra feed, images load).
+  - `/explore`, `/upload`, `/notifications`, `/profile`, `/category/gaming`, `/settings/security` and `/communities` all return 200 while signed in. Every Spectra route redirects to `/auth/login` when signed out.
+- Found and fixed: the CSRF origin check rejected same-origin requests behind a reverse proxy. It now also accepts X-Forwarded-Host/Proto.
+- Known, not caused by the integration: Spectra's sample clips return 403 from Google's bucket, so the player shows its offline fallback.
+
+
 **Run on 2026-12-03 in the Claude workspace:**
 
 - Unit tests: **30 / 30 passed**. They ran through Node's built-in test runner with a small `vitest` → `node:test` shim, because Vitest itself couldn't be installed. The test files are unchanged and run under real Vitest with `npm test`.
