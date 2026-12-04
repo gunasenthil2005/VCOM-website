@@ -14,14 +14,29 @@ const SESSION_COOKIES = ["__Host-vcom_session", "vcom_session"];
 const PROTECTED_PREFIXES = ["/home", "/interests", "/upload", "/category", "/discover", "/explore", "/search", "/communities", "/threads", "/create", "/notifications", "/messages", "/bookmarks", "/profile", "/settings"];
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+/**
+ * The site's own origin(s). Behind a reverse proxy (Vercel, sandboxes, Docker)
+ * nextUrl can show the internal address, so also accept the public host the
+ * proxy reports in X-Forwarded-Host/Proto (falling back to Host).
+ */
+function siteOrigins(req: NextRequest): Set<string> {
+  const out = new Set([req.nextUrl.origin]);
+  const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host"))?.split(",")[0]?.trim();
+  if (host) {
+    const proto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || req.nextUrl.protocol.replace(":", "");
+    out.add(`${proto}://${host}`);
+  }
+  return out;
+}
+
 function sameOrigin(req: NextRequest): boolean {
-  const expected = req.nextUrl.origin;
+  const expected = siteOrigins(req);
   const origin = req.headers.get("origin");
-  if (origin) return origin === expected;
+  if (origin) return expected.has(origin);
   const referer = req.headers.get("referer");
   if (referer) {
     try {
-      return new URL(referer).origin === expected;
+      return expected.has(new URL(referer).origin);
     } catch {
       return false;
     }
