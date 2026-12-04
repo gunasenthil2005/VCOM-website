@@ -42,7 +42,7 @@ describe("registration", () => {
     const r = await signUp("asha_k", "asha@example.com");
     expect(r.status).toBe(201);
     const v = await verifyLatest("asha@example.com");
-    expect((await v.json()).data.next).toBe("/discover");
+    expect((await v.json()).data.next).toBe("/interests");
     expect([...jar.keys()].some((k) => k.includes("session"))).toBe(true);
   });
 

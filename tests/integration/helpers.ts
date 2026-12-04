@@ -29,6 +29,7 @@ vi.mock("@/lib/security/hibp", () => ({
 vi.mock("@/lib/delivery", () => ({
   sendOtp: async (_c: string, to: string, code: string, purpose: string) => void sentOtps.push({ to, code, purpose }),
   sendSecurityNotice: async () => {},
+  sendWelcome: async () => {},
 }));
 
 let mem: MongoMemoryServer;

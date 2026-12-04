@@ -1,5 +1,7 @@
 import "server-only";
-import { hash, verify, Algorithm } from "@node-rs/argon2";
+import { hash, verify } from "@node-rs/argon2";
+
+const ARGON2ID = 2; // Algorithm.Argon2id (ambient const enum)
 import { PasswordHistory } from "@/models";
 import { randomToken } from "./crypto";
 import { checkPwnedPassword } from "./hibp";
@@ -14,7 +16,7 @@ import type { Types } from "mongoose";
  * libuv thread pool, so it does not block the event loop.
  */
 const ARGON2_OPTIONS = {
-  algorithm: Algorithm.Argon2id,
+  algorithm: ARGON2ID,
   memoryCost: 19_456,
   timeCost: 2,
   parallelism: 1,
