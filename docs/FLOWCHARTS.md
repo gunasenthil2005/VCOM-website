@@ -236,12 +236,31 @@ sequenceDiagram
 flowchart LR
   L[Like] --> N
   C[Comment / reply] --> N
-  S[Suspicious login] --> N
-  P[Password changed or reset] --> N
-  NL[New login] --> N
-  N[Notification.create for target user\nskip self-actions] --> U[Unread badge in shell]
-  U --> R[GET /api/notifications — filter userId = me]
-  R --> M[Mark read / mark all read]
+  F[Follow a public account] --> N
+  FR[Follow request to a private account] --> N
+  A[Request accepted] --> N
+  N[notify: upsert by dedupeKey\nskip self-actions] --> DB[(notifications)]
+  UL[Unlike / unfollow / withdraw] --> X[retract by dedupeKey] --> DB
+  DB --> S[GET /api/notifications/stream\nSSE, checks every 2s]
+  S -->|event: unread count| B[Bell, sidebar and bottom-nav badges]
+  S -->|version bump| R[GET /api/notifications?category=…\nfilter userId = me, newest first]
+  R --> M[Mark all read on view]
+```
+
+### Follow requests
+
+```mermaid
+flowchart TD
+  P[POST /api/users/:id/follow] --> Q{Target account private?}
+  Q -- no --> FA[followers: active\nfollow_requests: accepted]
+  FA --> NF[notify receiver: follow]
+  Q -- yes --> FP[follow_requests: pending\nunique per pair while pending]
+  FP --> NR[notify receiver: follow_request]
+  NR --> D{Receiver answers\nPOST /api/follow-requests/:id}
+  D -- accept --> AC[status accepted · followers: active\ncounts update]
+  AC --> NA[notify sender: follow_accepted]
+  D -- reject --> RJ[status rejected · no follow]
+  W[DELETE /api/users/:id/follow] --> WC[pending → cancelled, notification removed\nor unfollow: follower row and notification removed]
 ```
 
 ## GitHub and Vercel deployment

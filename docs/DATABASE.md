@@ -94,7 +94,10 @@ participantIds[], `pairKey` (**U**, sorted pair), status (active/request), reque
 conversationId, senderId, body ≤4000, media[], deletedForEveryoneAt, deletedFor[]. Index `{conversationId, createdAt:-1}`. Messages are **not** end-to-end encrypted.
 
 ### notifications
-userId, type (enum), actorId, targetType, targetId, text, readAt, createdAt (**TTL 180 days**).
+userId, type (enum: follow, follow_request, follow_accepted, like, comment, reply, mention, … and security types), actorId, targetType, targetId, text, `preview` (≤140 chars, e.g. the comment), `dedupeKey` (**U**, partial: one row per event such as `like:<actor>:<post>`), readAt, createdAt (**TTL 180 days**). Indexes `{userId, createdAt:-1}`, `{userId, readAt}`, `{userId, type, _id:-1}`. Actor names and pictures are read from `users`/`profiles` at display time, never copied.
+
+### follow_requests
+`senderId`, `receiverId`, `status` (pending / accepted / rejected / cancelled), `createdAt`, `respondedAt`. Unique `{senderId, receiverId}` **while pending** (partial index), so duplicate requests are impossible. Indexes `{receiverId, status, createdAt:-1}`, `{senderId, createdAt:-1}`. Every follow is recorded here; public accounts are accepted immediately. Removed with either account.
 
 ### search_history
 userId, query, createdAt (**TTL 90 days**). Users can clear it (Phase 9).
@@ -124,7 +127,8 @@ userId, requestedAt, scheduledFor (+14 days), status (scheduled/cancelled/comple
 | Sessions | until absolute expiry (TTL) |
 | Security logs | 90 days (TTL) |
 | Search history | 90 days (TTL) or until cleared |
-| Notifications | 180 days (TTL) |
+| Notifications | 180 days (TTL); removed at once when the action is undone |
+| Follow requests | until either account is deleted |
 | Password history | last 5 per user |
 | Deleted accounts | 14-day grace, then purged/anonymised by `jobs:purge-deleted -- --apply` |
 

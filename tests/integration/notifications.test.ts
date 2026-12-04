@@ -25,7 +25,8 @@ let logout: typeof import("@/app/api/auth/logout/route");
 let M: typeof import("@/models");
 
 const sessions = new Map<string, Map<string, string>>();
-const ids: Record<string, string> = {};
+type Name = "asha" | "bilal" | "chen";
+const ids = {} as Record<Name, string>;
 function as(name: string) {
   jar.clear();
   for (const [k, v] of sessions.get(name)!) jar.set(k, v);
@@ -43,7 +44,7 @@ const p = <T extends Record<string, string>>(v: T) => ({ params: Promise.resolve
 const json = async (r: Response) => (await r.json()) as { ok: boolean; data: any; error?: { message: string } }; // eslint-disable-line @typescript-eslint/no-explicit-any
 const flush = () => new Promise((r) => setTimeout(r, 50));
 
-async function signUp(name: string, fullName: string) {
+async function signUp(name: Name, fullName: string) {
   jar.clear();
   const email = `${name}@example.com`;
   await register.POST(jsonReq("/api/auth/register", {
@@ -106,8 +107,8 @@ describe("following a public account", () => {
     expect(await M.Follower.countDocuments({ followerId: ids.asha, followingId: ids.bilal, status: "active" })).toBe(1);
     const fr = await M.FollowRequest.find({ senderId: ids.asha, receiverId: ids.bilal }).lean();
     expect(fr).toHaveLength(1);
-    expect(fr[0].status).toBe("accepted");
-    expect(fr[0].createdAt).toBeInstanceOf(Date);
+    expect(fr[0]!.status).toBe("accepted");
+    expect(fr[0]!.createdAt).toBeInstanceOf(Date);
 
     as("bilal");
     const data = await list("follows");
@@ -152,8 +153,8 @@ describe("follow requests to a private account", () => {
     await follow.POST(req(`/api/users/${ids.chen}/follow`, "POST"), p({ id: ids.chen })); // duplicate click
     const pending = await M.FollowRequest.find({ senderId: ids.asha, receiverId: ids.chen, status: "pending" }).lean();
     expect(pending).toHaveLength(1);
-    expect(pending[0].createdAt).toBeInstanceOf(Date);
-    requestId = String(pending[0]._id);
+    expect(pending[0]!.createdAt).toBeInstanceOf(Date);
+    requestId = String(pending[0]!._id);
     expect(await M.Follower.countDocuments({ followerId: ids.asha, followingId: ids.chen })).toBe(0);
     expect((await json(await follow.GET(req(`/api/users/${ids.chen}/follow`, "GET"), p({ id: ids.chen })))).data.state).toBe("requested");
 
@@ -182,7 +183,7 @@ describe("follow requests to a private account", () => {
     expect((await json(await me.GET(req("/api/me", "GET"), noParams))).data.stats.followers).toBe(1);
     // answering twice is refused, and the status persists
     expect((await respond.POST(req(`/api/follow-requests/${requestId}`, "POST", { action: "reject" }), p({ id: requestId }))).status).toBe(409);
-    expect((await list("requests")).items[0].request).toEqual({ id: requestId, status: "accepted" });
+    expect((await list("requests")).items[0]!.request).toEqual({ id: requestId, status: "accepted" });
 
     as("asha");
     const accepted = (await list("follows")).items.find((i) => i.type === "follow_accepted");

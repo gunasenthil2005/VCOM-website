@@ -22,6 +22,39 @@ npm audit --omit=dev
 
 ## Results so far
 
+**2026-12-04, notifications (0.4.0), Vercel Sandbox:**
+
+- `tsc --noEmit`: **0 errors**. `next lint`: **clean**. `next build`: **passed**.
+- `vitest run`: **9 files, 75 tests passed**. The new `notifications.test.ts` (18 tests) uses three accounts and covers:
+  - no sample data;
+  - public follow, with one notification and live counts;
+  - unfollow removes the follow and its notification;
+  - private request stored as pending, duplicates refused;
+  - only the receiver can answer, and accept updates the counts and tells the sender;
+  - reject and withdraw;
+  - statuses persist after logout;
+  - like dedupe and unlike;
+  - comment preview;
+  - newest-first and ownership;
+  - uploaded picture only, including after a change;
+  - mark read;
+  - unknown category (422);
+  - the stream requires sign-in and pushes a new event when another user acts.
+- `notification-time.test.ts` (3) covers Today/Yesterday/weekday labels with the year, and day grouping.
+- **Multi-account browser run, 33/33 checks.** Headless Chromium on `next dev` with an in-memory MongoDB. asha watches in the browser; bilal and chen act through the API. Checked:
+  - empty state;
+  - unread badge appears on Home with no refresh;
+  - follow, request, like and comment appear live on the open page;
+  - no image for a user without a picture;
+  - Accept clicked in the UI, then counts become 2 and 1;
+  - every category tab shows only its own kind;
+  - each user sees only their own notifications;
+  - real date headers;
+  - updated picture appears;
+  - signed out → login page, and after signing in again the request still shows Accepted;
+  - `follow_requests` documents have sender, receiver, status and time;
+  - mobile layout.
+
 **2026-12-04, profile and account (0.3.0), Vercel Sandbox:**
 
 - `tsc --noEmit`: **0 errors**. `next lint`: **clean**.

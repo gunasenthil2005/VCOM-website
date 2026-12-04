@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.0 — 2026-12-04 (branch `feature/spectra-app`)
+
+### Added
+- **Real notifications.** The bell menu, the notifications page, the sidebar count and the bottom-nav dot now come from MongoDB for the signed-in user only. The sample notifications and creator profiles are gone.
+- **Live updates** over Server-Sent Events (`/api/notifications/stream`). New, removed and read notifications show up within about two seconds without a refresh. If the stream can't connect, the page falls back to polling, and it also rechecks when the tab regains focus.
+- **Follows and follow requests** (`POST/DELETE /api/users/:id/follow`, `POST /api/follow-requests/:id`):
+  - Following a public account starts at once.
+  - Following a private account sends a request the receiver can accept or reject.
+  - Every request is stored in the new `follow_requests` collection with sender, receiver, status and time.
+  - Accepting updates both users' follower and following counts and tells the sender.
+- **Follow button** on user profiles (`/profile/<username>`): Follow, Request to follow, Requested or Following. It also lets you answer a request that person sent you. Counts there are live, and a private account's posts are visible to approved followers.
+- **Categories:** All, Follows, Likes, Comments, Follow requests. Each shows only its own kind.
+- **Real dates:** days are headed "Today", "Yesterday" or the weekday, each with the full date and year (no more "Earlier"). Each item shows its time, newest first.
+- **Profile pictures:** a user's picture appears only if they uploaded one. Otherwise the space stays empty but aligned, and a new picture shows the next time the list loads.
+- Loading, empty (per category) and error states with retry. "Show older notifications" for paging.
+- Integration tests with three accounts (18), unit tests for date grouping (3), and a 33-check multi-account browser run.
+
+### Changed
+- Likes and comments create exactly one notification each (dedupe key). An unlike removes its notification.
+- The "New videos" filter is replaced by "Follow requests", as requested.
+- The purge job also removes follow requests.
 ## 0.3.0 — 2026-12-04 (branch `feature/spectra-app`)
 
 ### Added

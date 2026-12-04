@@ -77,8 +77,18 @@ Base path is `/api`. Requests and responses are JSON.
 
 | Method & path | Auth | Notes |
 |---|---|---|
-| `GET /notifications?filter=all\|unread\|security&cursor` | ✓ | `{items, nextCursor, unread}`. Returns only your own notifications. |
-| `POST /notifications` | ✓ | `{ids?: string[]}` or `{all: true}` → `{marked}` |
+| `GET /notifications?category=all\|follows\|likes\|comments\|requests&cursor&limit` | ✓ | Your own social notifications, newest first: `{items, nextCursor, unread}`. Each item: `id, type, read, createdAt` (stored time), `actor{id, username, name, avatarUrl}` (`avatarUrl` is null unless they uploaded a picture), `message`, `preview`, `postId`, `request{id, status}` (follow requests), `relationship` (you → actor). Unknown category → 422. Legacy `?filter=unread\|security` still works. |
+| `POST /notifications` | ✓ | `{ids?: string[]}` or `{all: true}` → `{marked, unread}` |
+| `GET /notifications/stream` | ✓ | Server-Sent Events. `event: notifications` with `{unread}` whenever your notifications change. Each connection lasts ~25 s and the browser reconnects (`retry: 2000`). |
+
+## Follows
+
+| Method & path | Auth | Notes |
+|---|---|---|
+| `GET /users/:id/follow` | ✓ | `{state: self\|following\|requested\|none}` |
+| `POST /users/:id/follow` | ✓, write limit | Public account → `{state: "following"}` at once; private account → `{state: "requested"}` (pending request). Idempotent: repeating never duplicates the follow, the request or the notification. Can't follow yourself (422); blocked or missing account → 404. |
+| `DELETE /users/:id/follow` | ✓, write limit | Withdraws a pending request or unfollows; removes the matching notification. Idempotent. |
+| `POST /follow-requests/:id` | ✓, write limit | `{action: "accept"\|"reject"}`. Receiver only (others get 404); answering twice → 409. Accepting starts the follow, updates both counts and notifies the sender. |
 
 ## Planned (not implemented)
 

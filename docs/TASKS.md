@@ -20,9 +20,12 @@ Status as of 2026-12-03. "Done" means the code is written. **Nothing has run aga
 
 - [x] Profile and account (0.3.0): real profile data, live counts, profile picture stored in MongoDB, edit profile with unique username, account activity, devices and sessions, Settings page, log out. **Tested: 54/54 passing; checked in a browser.**
 
+- [x] Notifications (0.4.0): real data only, live updates (SSE), follows and follow requests with accept/reject, real dates, uploaded pictures only. **Tested: 75/75 automated tests, and 33/33 checks in a three-account browser run.**
+
 ## Pending
 
-- [ ] Real follow/unfollow between users. The counts are live, but there is no follow API yet, so they stay at 0. Spectra's "Following" tab still shows its sample creators.
+- [ ] Comments have an API but no comment box in the UI yet. Comment notifications work once a comment is posted.
+- [ ] Spectra's "Following" tab on your own profile still lists Spectra's sample creators. Real follows are on `/profile/<username>` and in the counts.
 - [ ] Spectra interests and liked videos are still stored per browser (`localStorage`), not in MongoDB.
 - [ ] Spectra feed, search and notifications still use sample data (`src/spectra/lib/data.ts`, `search.ts`). Wire them to the VCOM APIs. (The signed-in user is real since 0.3.0.)
 - [ ] Spectra's sample video clips (Google's public `gtv-videos-bucket`) now return 403, so the player shows its "Preview unavailable offline" fallback. Replace the URLs in `src/spectra/lib/data.ts` with working clips, or with real uploads once Cloudinary is set up.
