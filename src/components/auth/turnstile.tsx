@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { CAPTCHA_ENABLED } from "@/lib/security/captcha-flag";
 
 declare global {
   interface Window {
@@ -41,7 +42,7 @@ export function Turnstile({ action, onToken, resetKey = 0 }: { action: string; o
   const cb = useRef(onToken);
   cb.current = onToken;
 
-  const siteKey = process.env.NEXT_PUBLIC_CAPTCHA_SITE_KEY;
+  const siteKey = CAPTCHA_ENABLED ? process.env.NEXT_PUBLIC_CAPTCHA_SITE_KEY : undefined;
 
   useEffect(() => {
     if (!siteKey) return; // not configured (e.g. a preview deploy without settings)
@@ -74,6 +75,7 @@ export function Turnstile({ action, onToken, resetKey = 0 }: { action: string; o
     }
   }, [resetKey]);
 
+  if (!CAPTCHA_ENABLED) return null; // switched off — see lib/security/captcha-flag.ts
   if (!siteKey) {
     return <p className="rounded-[var(--radius-control)] p-4 text-sm text-[var(--fg-muted)] ring-1 ring-[var(--line)]">Human verification appears here once it's configured.</p>;
   }

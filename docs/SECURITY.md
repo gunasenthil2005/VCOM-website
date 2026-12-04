@@ -131,6 +131,8 @@ JSON bodies are limited to 64 KiB. Errors use a uniform `{ ok:false, error:{ cod
 
 ## Limitations
 
+- **CAPTCHA is currently switched off** (`NEXT_PUBLIC_CAPTCHA_ENABLED` unset). Bot protection relies on the rate limits and OTP step until it is re-enabled.
+
 - Authenticator-app MFA and recovery codes are **not implemented** (the schema fields are reserved).
 - Media upload validation is **not implemented** because no storage credentials are configured.
 - Email/phone change flows are **not implemented**. The OTP purposes exist.

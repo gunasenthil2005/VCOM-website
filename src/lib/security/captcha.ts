@@ -3,6 +3,7 @@ import { env } from "@/config/env";
 import { connectDB } from "@/lib/mongodb/connect";
 import { CaptchaToken } from "@/models";
 import { sha256 } from "./crypto";
+import { CAPTCHA_ENABLED } from "./captcha-flag";
 
 /**
  * Cloudflare Turnstile server-side verification.
@@ -12,6 +13,7 @@ import { sha256 } from "./crypto";
  *   token cannot be replayed across our own endpoints.
  */
 export async function verifyCaptcha(token: string | undefined, remoteIp: string | null, expectedAction?: string): Promise<boolean> {
+  if (!CAPTCHA_ENABLED) return true; // switched off — see captcha-flag.ts
   if (!token || token.length > 2048) return false;
   const tokenHash = sha256(token);
 

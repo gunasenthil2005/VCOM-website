@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field, PasswordField } from "@/components/ui/field";
 import { StrengthMeter } from "./strength-meter";
 import { Turnstile } from "./turnstile";
+import { CAPTCHA_ENABLED } from "@/lib/security/captcha-flag";
 
 export function ForgotPasswordForm() {
   const router = useRouter();
@@ -20,9 +21,9 @@ export function ForgotPasswordForm() {
     e.preventDefault();
     setError(null);
     if (!identifier.trim()) return setError("Enter your username, email or phone number.");
-    if (!captcha) return setError("Complete the verification check first.");
+    if (CAPTCHA_ENABLED && !captcha) return setError("Complete the verification check first.");
     setLoading(true);
-    const r = await api<{ next: string }>("/api/auth/forgot-password", { body: { identifier, captchaToken: captcha } });
+    const r = await api<{ next: string }>("/api/auth/forgot-password", { body: { identifier, captchaToken: captcha ?? "" } });
     setLoading(false);
     setReset((n) => n + 1);
     if (r.ok) return router.push(r.data.next);

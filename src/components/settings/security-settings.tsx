@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field, PasswordField } from "@/components/ui/field";
 import { StrengthMeter } from "@/components/auth/strength-meter";
 import { Turnstile } from "@/components/auth/turnstile";
+import { CAPTCHA_ENABLED } from "@/lib/security/captcha-flag";
 
 type Sess = { id: string; current: boolean; device: { browser: string; os: string; type: string } | null; ipPrefix: string | null; lastSeenAt: string; createdAt: string };
 type Activity = { event: string; ipPrefix: string | null; at: string };
@@ -138,7 +139,7 @@ export function SecuritySettings() {
           <Field label="Type DELETE to confirm" autoComplete="off" value={del.confirmText} onChange={(e) => setDel({ ...del, confirmText: e.target.value })} />
           <Turnstile action="delete" onToken={setCaptcha} />
           {delErr && <p role="alert" className="font-bold text-danger">{delErr}</p>}
-          <Button type="submit" variant="danger" loading={busy === "del"} disabled={del.confirmText !== "DELETE" || !del.password || !captcha} className="self-start">
+          <Button type="submit" variant="danger" loading={busy === "del"} disabled={del.confirmText !== "DELETE" || !del.password || (CAPTCHA_ENABLED && !captcha)} className="self-start">
             Send confirmation code
           </Button>
         </form>

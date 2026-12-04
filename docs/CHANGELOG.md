@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 — 2026-12-04
+
+### Changed
+- CAPTCHA is now behind a switch, `NEXT_PUBLIC_CAPTCHA_ENABLED` (off by default). While off, no widget is shown and the server skips Turnstile verification. Rate limits, the OTP second step and breached-password checks still apply. Turned off because the Turnstile widget wasn't connecting on the Vercel domain.
+
 ## 0.1.3 — 2026-12-04
 
 ### Security

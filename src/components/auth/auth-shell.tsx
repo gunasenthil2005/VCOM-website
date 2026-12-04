@@ -6,7 +6,7 @@ import { Logo } from "@/components/brand/logo";
  * database (e.g. a design demo) shows a notice instead of failing on submit.
  */
 function backendConfigured() {
-  return Boolean(process.env.MONGODB_URI && process.env.AUTH_SECRET && process.env.OTP_HMAC_SECRET && process.env.CAPTCHA_SECRET_KEY);
+  return Boolean(process.env.MONGODB_URI && process.env.AUTH_SECRET && process.env.OTP_HMAC_SECRET);
 }
 
 /** Calm, animation-free frame for every authentication screen. */

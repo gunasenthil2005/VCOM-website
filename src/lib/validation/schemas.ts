@@ -44,7 +44,9 @@ export const phoneSchema = z
     return n;
   });
 
-export const captchaSchema = z.string().min(1, "Please complete the verification challenge.").max(2048);
+// Optional at the schema level: when CAPTCHA is enabled, verifyCaptcha() on the
+// server rejects a missing/empty token; when it is switched off, none is sent.
+export const captchaSchema = z.string().max(2048).optional().default("");
 
 /** Minimum age policy (COPPA / DPDP-style). */
 export const MIN_AGE = 13;

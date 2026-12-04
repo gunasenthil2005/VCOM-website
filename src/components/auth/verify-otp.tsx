@@ -8,6 +8,7 @@ import { api } from "@/lib/client/api";
 import { Button } from "@/components/ui/button";
 import { OtpInput } from "./otp-input";
 import { Turnstile } from "./turnstile";
+import { CAPTCHA_ENABLED } from "@/lib/security/captcha-flag";
 
 type Option = { channel: "email" | "phone"; masked: string };
 type State = {
@@ -76,7 +77,7 @@ export function VerifyOtp() {
       return setError(r.error.message);
     }
     setSends((n) => n + 1);
-    if (sends + 1 >= 2) setNeedCaptcha(true);
+    if (CAPTCHA_ENABLED && sends + 1 >= 2) setNeedCaptcha(true);
     setNotice(r.data.masked ? `We sent a new code to ${r.data.masked}.` : "If an account matches, a new code is on its way.");
     setState((s) => s && { ...s, channel: channel ?? s.channel, codeExpiresAt: r.data.codeExpiresAt, resendAvailableAt: r.data.resendAvailableAt });
     setCode("");

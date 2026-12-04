@@ -13,8 +13,9 @@ const schema = z
     MONGODB_DB_NAME: z.string().min(1),
     AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
     OTP_HMAC_SECRET: z.string().min(32, "OTP_HMAC_SECRET must be at least 32 characters"),
-    NEXT_PUBLIC_CAPTCHA_SITE_KEY: z.string().min(1),
-    CAPTCHA_SECRET_KEY: z.string().min(1),
+    NEXT_PUBLIC_CAPTCHA_ENABLED: z.string().optional().default(""),
+    NEXT_PUBLIC_CAPTCHA_SITE_KEY: z.string().optional().default(""),
+    CAPTCHA_SECRET_KEY: z.string().optional().default(""),
     EMAIL_PROVIDER_API_KEY: z.string().optional().default(""),
     EMAIL_FROM_ADDRESS: z.string().optional().default("VCOM <no-reply@example.com>"),
     SMS_PROVIDER_ACCOUNT_SID: z.string().optional().default(""),
@@ -35,7 +36,11 @@ const schema = z
     if (env.DEV_OTP_CONSOLE) {
       ctx.addIssue({ code: "custom", path: ["DEV_OTP_CONSOLE"], message: "Must not be enabled in production" });
     }
-    if (env.CAPTCHA_SECRET_KEY.startsWith("1x0000") || env.CAPTCHA_SECRET_KEY.startsWith("2x0000")) {
+    const captchaOn = env.NEXT_PUBLIC_CAPTCHA_ENABLED === "true";
+    if (captchaOn && (!env.CAPTCHA_SECRET_KEY || !env.NEXT_PUBLIC_CAPTCHA_SITE_KEY)) {
+      ctx.addIssue({ code: "custom", path: ["CAPTCHA_SECRET_KEY"], message: "CAPTCHA is enabled but its keys are missing" });
+    }
+    if (captchaOn && (env.CAPTCHA_SECRET_KEY.startsWith("1x0000") || env.CAPTCHA_SECRET_KEY.startsWith("2x0000"))) {
       ctx.addIssue({ code: "custom", path: ["CAPTCHA_SECRET_KEY"], message: "Turnstile test key used in production" });
     }
     if (env.AUTH_SECRET === env.OTP_HMAC_SECRET) {

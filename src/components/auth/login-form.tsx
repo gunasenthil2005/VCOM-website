@@ -7,6 +7,7 @@ import { api } from "@/lib/client/api";
 import { Button } from "@/components/ui/button";
 import { Field, PasswordField } from "@/components/ui/field";
 import { Turnstile } from "./turnstile";
+import { CAPTCHA_ENABLED } from "@/lib/security/captcha-flag";
 
 export function LoginForm() {
   const router = useRouter();
@@ -23,9 +24,9 @@ export function LoginForm() {
     e.preventDefault();
     setError(null);
     if (!identifier.trim() || !password) return setError("Enter your username, email or phone, and your password.");
-    if (!captcha) return setError("Complete the verification check below the form.");
+    if (CAPTCHA_ENABLED && !captcha) return setError("Complete the verification check below the form.");
     setLoading(true);
-    const r = await api<{ next: string }>("/api/auth/login", { body: { identifier, password, rememberMe, captchaToken: captcha } });
+    const r = await api<{ next: string }>("/api/auth/login", { body: { identifier, password, rememberMe, captchaToken: captcha ?? "" } });
     setLoading(false);
     setCaptchaReset((n) => n + 1); // tokens are single-use
     if (r.ok) return router.push(r.data.next);
