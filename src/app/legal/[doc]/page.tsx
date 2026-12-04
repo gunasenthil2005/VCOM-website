@@ -30,10 +30,6 @@ const DOCS = {
   },
 } as const;
 
-export function generateStaticParams() {
-  return Object.keys(DOCS).map((doc) => ({ doc }));
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ doc: string }> }): Promise<Metadata> {
   const d = DOCS[(await params).doc as keyof typeof DOCS];
   return { title: d?.title ?? "Not found" };
