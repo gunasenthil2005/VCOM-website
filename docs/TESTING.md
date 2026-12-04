@@ -22,6 +22,18 @@ npm audit --omit=dev
 
 ## Results so far
 
+**2026-12-04, profile and account (0.3.0), Vercel Sandbox:**
+
+- `tsc --noEmit`: **0 errors**. `next lint`: **clean**.
+- `vitest run`: **7 files, 54 tests passed**. New in `profile.test.ts`: real data with zero counts, live counts, edit in place, duplicate username (409), unknown field (422), avatar stored and served from MongoDB and replaced (not duplicated), non-image rejected, preferences saved, wrong current password rejected, password change logged without the password, logout revokes the session.
+- In a browser against `next dev` and an in-memory MongoDB, with a test account:
+  - the profile shows the real name, username, ID, 0/0/0 counts, dates and 1 device;
+  - the avatar uploads and shows in the top bar;
+  - the rename keeps the same ID and shows on the home greeting;
+  - the privacy toggle saves and is logged;
+  - requests without the CSRF header get 403;
+  - Log out goes to `/auth/login`, after which `/api/me` returns 401 and `/profile`, `/account` and `/home` redirect.
+
 **2026-12-04, branch `feature/spectra-app`, run in a Vercel Sandbox (real `npm install`):**
 
 - `tsc --noEmit`: **0 errors**, after fixing 4: an argon2 const enum, two strict-index cases in Spectra's `data.ts` (type-only) and the test setup.

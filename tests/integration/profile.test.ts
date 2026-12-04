@@ -15,6 +15,7 @@ let avatar: typeof import("@/app/api/me/avatar/route");
 let avatarGet: typeof import("@/app/api/users/[id]/avatar/route");
 let prefs: typeof import("@/app/api/me/preferences/route");
 let logoutRoute: typeof import("@/app/api/auth/logout/route");
+let pwRoute: typeof import("@/app/api/account/password/route");
 let models: typeof import("@/models");
 
 const flush = () => new Promise((r) => setTimeout(r, 50));
@@ -48,6 +49,7 @@ beforeAll(async () => {
   avatarGet = await import("@/app/api/users/[id]/avatar/route");
   prefs = await import("@/app/api/me/preferences/route");
   logoutRoute = await import("@/app/api/auth/logout/route");
+  pwRoute = await import("@/app/api/account/password/route");
   models = await import("@/models");
   await signUp("other_user", "other@example.com"); // second account for uniqueness checks
   await signUp("priya_s", "priya@example.com"); // the signed-in user for the rest
@@ -148,6 +150,28 @@ describe("preferences", () => {
     expect(d.preferences.notify.likes).toBe(false);
     expect(d.preferences.notify.comments).toBe(true);
     expect(d.preferences.messagePermission).toBe("nobody");
+  });
+});
+
+describe("change password", () => {
+  const NEW_PW = "copper lantern meadow seventy";
+  it("rejects a wrong current password and changes nothing", async () => {
+    const before = await models.User.findOne({ email: "priya@example.com" }).select("+passwordHash").lean();
+    const r = await pwRoute.POST(req("/api/account/password", "POST", { currentPassword: "wrong words entirely here", password: NEW_PW, confirmPassword: NEW_PW }), noParams);
+    expect(r.status).toBe(422);
+    const after = await models.User.findOne({ email: "priya@example.com" }).select("+passwordHash").lean();
+    expect(after!.passwordHash).toBe(before!.passwordHash);
+  });
+
+  it("changes the password, updates passwordChangedAt and logs it without the password", async () => {
+    const r = await pwRoute.POST(req("/api/account/password", "POST", { currentPassword: PW, password: NEW_PW, confirmPassword: NEW_PW }), noParams);
+    expect(r.status).toBe(200);
+    const body = await (await me.GET(req("/api/me", "GET"), noParams)).json();
+    expect(body.data.activity.map((a: { event: string }) => a.event)).toContain("password_changed");
+    expect(new Date(body.data.account.passwordChangedAt).getTime()).toBeGreaterThan(Date.now() - 60_000);
+    const logs = JSON.stringify(await models.SecurityLog.find({}).lean());
+    expect(logs).not.toContain(NEW_PW);
+    expect(logs).not.toContain(PW);
   });
 });
 

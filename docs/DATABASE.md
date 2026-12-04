@@ -46,7 +46,7 @@ Other indexes: `{email,status}`, `{phone,status}`, text index on `usernameLower,
 `tokenHash` (**U**), `userId`, `rememberMe`, `createdAt`, `lastSeenAt`, `idleExpiresAt`, `absoluteExpiresAt` (**TTL 0**), `revokedAt`, `revokedReason`, `reauthAt`, `ipPrefix`, `userAgent`, `device{browser,os,type}`. Index `{userId, revokedAt}`.
 
 ### security_logs
-`userId`, `event` (enum), `ipPrefix`, `userAgent`, `meta`, `createdAt` (**TTL 90 days**). Index `{userId, createdAt:-1}`.
+`userId`, `event` (enum; includes `password_set`, `profile_updated`, `username_changed`, `avatar_updated`, `preferences_updated`; never contains passwords), `ipPrefix`, `userAgent`, `meta`, `createdAt` (**TTL 90 days**). Index `{userId, createdAt:-1}`.
 
 ### rate_limits *(internal)*
 `_id` = `policy:sha256(key)`, `tokens`, `updatedAt`, `expiresAt` (**TTL**).
@@ -104,6 +104,9 @@ reporterId, targetType, targetId, communityId, reason (includes `medical_misinfo
 
 ### blocked_users
 `{userId, blockedId, kind}` (**U**), kind block/mute.
+
+### profile_images
+`userId` (**U**), `contentType` (image/jpeg, image/png, image/webp), `data` (Buffer, ≤ 1 MB), `size`, timestamps. One picture per user; uploads replace it. Removed with the account.
 
 ### user_preferences
 `userId` (**U**), theme, reducedMotion, messagePermission, personalizedRecommendations, saveSearchHistory, notify{…}.

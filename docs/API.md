@@ -33,6 +33,12 @@ Base path is `/api`. Requests and responses are JSON.
 
 | Method & path | Auth | Notes |
 |---|---|---|
+| `GET /me` | ✓ | Your profile: `id`, `username`, `fullName`, `avatarUrl`, `bio`, `account{email, emailVerified, phone, phoneVerified, createdAt, passwordChangedAt, lastLoginAt}`, live `stats{followers, following, posts}`, `privacy`, `preferences`, active `sessions[]`, `activity[]` (last 100 events). No password material. |
+| `PATCH /me` | ✓, write limit | Strict `{fullName?, username?, bio?}`. Username must be free (case-insensitive) → else **409**. Updates your own record in place; the id never changes. |
+| `PUT /me/avatar` | ✓, upload limit | Raw image body (JPEG/PNG/WebP by magic bytes, ≤ 1 MB) → stored in `profile_images`; returns `{me}`. **422** for non-images. |
+| `DELETE /me/avatar` | ✓ | Removes your picture (falls back to initials). |
+| `GET /users/:id/avatar` | ✓ | Serves a stored picture (`nosniff`, sandboxed CSP, private cache). |
+| `PATCH /me/preferences` | ✓, write limit | Strict `{privacy?{isPrivate, showInterests}, preferences?{messagePermission, personalizedRecommendations, saveSearchHistory, notify{follows, likes, comments, messages, community}}}`. |
 | `GET /account/sessions` | ✓ | Active sessions (device, network prefix, last active, `current`) plus the last 30 security events |
 | `DELETE /account/sessions/:id` | ✓ | Revokes one of **your** sessions (filtered by userId) |
 | `POST /account/password` | ✓, sensitive limit | `{currentPassword, password, confirmPassword}`. Checks strength, HIBP and history, then revokes your other sessions. |

@@ -18,11 +18,14 @@ Status as of 2026-12-03. "Done" means the code is written. **Nothing has run aga
 - [x] Unit tests (30) for OTP, crypto, HIBP, token bucket, session policy, password strength and timing floor. **Executed: 30/30 passing.**
 - [x] Integration tests (registration, login enumeration, OTP reuse, rate limit, NoSQL injection, reset/history, timing distributions) and Playwright e2e specs. **Written, not yet executed.**
 
+- [x] Profile and account (0.3.0): real profile data, live counts, profile picture stored in MongoDB, edit profile with unique username, account activity, devices and sessions, Settings page, log out. **Tested: 54/54 passing; checked in a browser.**
+
 ## Pending
 
-- [ ] Spectra screens still use sample data and `localStorage` (`src/spectra/lib/data.ts`, `search.ts`, `storage.ts`) and a demo user (`src/spectra/lib/brand.ts`). Wire them to the VCOM APIs: posts, likes, follows, interests, notifications, and the signed-in user.
+- [ ] Real follow/unfollow between users. The counts are live, but there is no follow API yet, so they stay at 0. Spectra's "Following" tab still shows its sample creators.
+- [ ] Spectra interests and liked videos are still stored per browser (`localStorage`), not in MongoDB.
+- [ ] Spectra feed, search and notifications still use sample data (`src/spectra/lib/data.ts`, `search.ts`). Wire them to the VCOM APIs. (The signed-in user is real since 0.3.0.)
 - [ ] Spectra's sample video clips (Google's public `gtv-videos-bucket`) now return 403, so the player shows its "Preview unavailable offline" fallback. Replace the URLs in `src/spectra/lib/data.ts` with working clips, or with real uploads once Cloudinary is set up.
-- [ ] Add a "Log out" entry to the Spectra profile or sidebar. Until then, sign out at `/settings/security`. This is left out because the brief was not to change the Spectra UI.
 
 - [ ] Run `npm install`, `npm run typecheck`, `lint`, `test`, `build` and `test:e2e`, then fix anything they surface. This is the first thing to do.
 - [ ] Turn CAPTCHA back on: fix the Turnstile widget hostname/keys, set `NEXT_PUBLIC_CAPTCHA_ENABLED=true` in Vercel and redeploy.

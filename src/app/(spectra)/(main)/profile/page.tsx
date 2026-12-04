@@ -49,7 +49,8 @@ export default function ProfilePage() {
       {/* Header card */}
       <section className="border-gradient relative overflow-hidden rounded-[28px] bg-ink-850/80 p-6 sm:p-8">
         <div aria-hidden className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-accent/25 blur-[80px]" />
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+        <div className="relative flex flex-col gap-6 xl:flex-row xl:items-center">
+          <div className="flex min-w-0 flex-1 flex-col gap-6 sm:flex-row sm:items-center">
           <AvatarUploader size={96} onChanged={reload} />
           <div className="min-w-0 flex-1">
             <button type="button" onClick={() => setEditing(true)} className="group block text-left" title="Edit name">
@@ -61,7 +62,7 @@ export default function ProfilePage() {
               @{me.username}
             </button>
             <p className="mt-1 flex items-center gap-1.5 text-xs text-white/35">
-              User ID <span className="font-mono text-white/50">{me.id}</span>
+              User ID <span className="break-all font-mono text-white/50">{me.id}</span>
               <button type="button" onClick={copyId} aria-label="Copy user ID" className="rounded p-0.5 hover:text-white/70">
                 <Copy className="h-3 w-3" />
               </button>
@@ -74,7 +75,8 @@ export default function ProfilePage() {
               <Stat value={profile ? formatCount(profile.stats.posts) : "–"} label="Posts" />
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          </div>
+          <div className="flex flex-wrap gap-2 xl:shrink-0 xl:justify-end">
             <button type="button" onClick={() => setEditing(true)} disabled={!profile}
               className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white disabled:opacity-50">
               <PencilLine className="h-4 w-4" /> Edit profile

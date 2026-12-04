@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 — 2026-12-04 (branch `feature/spectra-app`)
+
+### Added
+- **Real profile data.** The Spectra profile, top bar and home greeting now show the signed-in user's name, username, user ID and picture from MongoDB. The demo user (`CURRENT_USER`) is gone.
+- **Live counts.** Followers, following and posts come from `countDocuments` on every load (0 when there are none).
+- **Profile picture.** Click the avatar to upload or replace it. It's cropped and resized to 512 px in the browser, stored in the new `profile_images` collection (max 1 MB, JPEG/PNG/WebP checked by magic bytes) and shown straight away.
+- **Edit profile.** Name, username (live availability check, unique, case-insensitive) and bio. The user ID never changes and no new user record is created.
+- **Account activity.** Shows account created, last login, password last changed, logged-in device count, a timeline of sign-ins, logouts, password and profile changes, and per-device sessions with "Sign out". Passwords are never logged.
+- **Settings page** (`/account`, Instagram-style): account information, edit profile, preferences, privacy, security and password, login activity, devices and sessions, notifications, log out.
+- **Log out** on the profile and Settings pages. It ends the session server-side, records the logout and returns to `/auth/login`. Protected pages redirect until you sign in again.
+- APIs: `GET/PATCH /api/me`, `PUT/DELETE /api/me/avatar`, `GET /api/users/:id/avatar`, `PATCH /api/me/preferences`.
+- Security events: `password_set`, `profile_updated`, `username_changed`, `avatar_updated`, `preferences_updated`.
+- 12 integration tests in `tests/integration/profile.test.ts`.
+
+### Changed
+- Activating an account sets `lastLoginAt` and records `password_set`.
+- Like and comment notifications respect the user's notification preferences.
+- `/account` is a protected route.
+- Profile header: action buttons sit under the name until the screen is wide enough, so they no longer overlap the username.
+
 ## 0.2.0 — 2026-12-04 (branch `feature/spectra-app`)
 
 ### Added

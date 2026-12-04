@@ -32,6 +32,7 @@ async function purge(userId: mongoose.Types.ObjectId) {
     M.CommunityMember.deleteMany({ userId }),
     M.UserPreferences.deleteMany({ userId }),
     M.Profile.deleteMany({ userId }),
+    M.ProfileImage.deleteMany({ userId }),
     M.PasswordHistory.deleteMany({ userId }),
     M.Session.deleteMany({ userId }),
     M.VerificationChallenge.deleteMany({ userId }),
