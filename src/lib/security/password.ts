@@ -1,5 +1,5 @@
 import "server-only";
-import { hash, verify, Algorithm } from "@node-rs/argon2";
+import { hash, verify, type Algorithm } from "@node-rs/argon2";
 import { PasswordHistory } from "@/models";
 import { randomToken } from "./crypto";
 import { checkPwnedPassword } from "./hibp";
@@ -14,7 +14,8 @@ import type { Types } from "mongoose";
  * libuv thread pool, so it does not block the event loop.
  */
 const ARGON2_OPTIONS = {
-  algorithm: Algorithm.Argon2id,
+  // Algorithm is an ambient const enum, which isolatedModules cannot read; 2 is Argon2id.
+  algorithm: 2 as Algorithm,
   memoryCost: 19_456,
   timeCost: 2,
   parallelism: 1,
