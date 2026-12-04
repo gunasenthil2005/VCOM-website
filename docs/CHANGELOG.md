@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 — 2026-12-04
+
+### Security
+- Upgraded Next.js 15.5.4 → ~15.5.28 (Maintenance LTS) and React 19.1.1 → ^19.1.2. This fixes CVE-2025-66478 (React2Shell RCE, which made Vercel block the deploy), CVE-2025-55184/CVE-2025-67779 (DoS), CVE-2025-55183 (source exposure) and the October 2026 advisories (`use cache` RCE, image-optimizer RCE via sharp, Server Actions DoS).
+
 ## 0.1.2 — 2026-12-04
 
 ### Changed

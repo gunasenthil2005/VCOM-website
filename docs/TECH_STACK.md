@@ -4,7 +4,7 @@ Versions are pinned in `package.json`.
 
 | Technology | Responsibility | Why | Limitations |
 |---|---|---|---|
-| **Next.js 15.5 (App Router)** | Pages, server components, route handlers, middleware | One full-stack codebase. First-class on Vercel. `after()` keeps auth timing uniform. | Serverless: no WebSockets and no persistent filesystem |
+| **Next.js 15.5.28+ (App Router)** | Pages, server components, route handlers, middleware | One full-stack codebase. First-class on Vercel. `after()` keeps auth timing uniform. | Serverless: no WebSockets and no persistent filesystem |
 | **TypeScript 5.9 (strict)** | Everything | Type safety, `noUncheckedIndexedAccess` | — |
 | **Tailwind CSS 4** | Styling, design tokens via `@theme` | Consistent tokens with no runtime CSS | Long class lists. Components keep them local. |
 | **lucide-react** | Icons | Consistent, tree-shakeable | — |
