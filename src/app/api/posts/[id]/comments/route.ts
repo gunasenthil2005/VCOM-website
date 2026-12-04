@@ -2,8 +2,9 @@ import { z } from "zod";
 import { Types } from "mongoose";
 import { ApiError, authedRoute, ok, parseJson } from "@/lib/api/handler";
 import { objectIdSchema } from "@/lib/validation/schemas";
-import { Comment, Notification, Post, User } from "@/models";
+import { Comment, Post, User } from "@/models";
 import { notificationAllowed } from "@/services/profile";
+import { notify } from "@/services/notifications";
 
 export const runtime = "nodejs";
 
@@ -46,11 +47,12 @@ export const POST = authedRoute<{ id: string }>(async ({ req, auth, params }) =>
   const c = await Comment.create({ _id, targetType: "post", targetId: id, authorId: auth.user._id, parentId: parentId ?? null, body, depth, path: path ? `${path}/${_id}` : String(_id) });
   await Post.updateOne({ _id: id }, { $inc: { commentCount: 1 } });
 
-  const notify = parentAuthor ?? post.authorId;
-  if (String(notify) !== String(auth.user._id) && (await notificationAllowed(notify, "comments"))) {
-    await Notification.create({
-      userId: notify, type: parentAuthor ? "reply" : "comment", actorId: auth.user._id, targetType: "post", targetId: id,
+  const recipient = parentAuthor ?? post.authorId;
+  if (String(recipient) !== String(auth.user._id) && (await notificationAllowed(recipient, "comments"))) {
+    await notify({
+      userId: recipient, type: parentAuthor ? "reply" : "comment", actorId: auth.user._id, targetType: "post", targetId: id,
       text: `@${auth.user.username} ${parentAuthor ? "replied to your comment" : "commented on your post"}.`,
+      preview: body, dedupeKey: `comment:${c._id}`,
     });
   }
   return ok({ comment: { id: String(c._id), parentId: parentId ?? null, depth, body, author: auth.user.username, createdAt: c.createdAt } }, { status: 201 });

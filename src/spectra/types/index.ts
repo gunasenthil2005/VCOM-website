@@ -59,15 +59,6 @@ export interface Video {
   trending: boolean;
 }
 
-export interface AppNotification {
-  id: string;
-  creatorId: string;
-  type: "like" | "follow" | "comment" | "upload";
-  text: string;
-  hoursAgo: number;
-  videoId?: string;
-}
-
 export interface SearchResults {
   categories: Category[];
   creators: Creator[];

@@ -14,7 +14,7 @@ import {
   Trophy,
   UtensilsCrossed,
 } from "lucide-react";
-import type { AppNotification, Category, CategoryId, Creator, Video } from "@/spectra/types";
+import type { Category, CategoryId, Creator, Video } from "@/spectra/types";
 import { seeded } from "./utils";
 
 /* ───────────────────────── Categories ───────────────────────── */
@@ -170,14 +170,4 @@ export function categoryStats(id: CategoryId) {
   };
 }
 
-/* ───────────────────────── Notifications ───────────────────────── */
 
-export const notifications: AppNotification[] = [
-  { id: "n1", creatorId: "c2", type: "upload", text: "posted a new video in Gaming", hoursAgo: 0.5, videoId: "gaming-1" },
-  { id: "n2", creatorId: "c4", type: "follow", text: "started following you", hoursAgo: 2 },
-  { id: "n3", creatorId: "c9", type: "like", text: "liked your comment on “One-pot biryani”", hoursAgo: 5, videoId: "food-6" },
-  { id: "n4", creatorId: "c1", type: "upload", text: "posted a new video in Technology", hoursAgo: 9, videoId: "technology-1" },
-  { id: "n5", creatorId: "c17", type: "comment", text: "replied: “Thank you so much! 🎶”", hoursAgo: 20, videoId: "music-3" },
-  { id: "n6", creatorId: "c7", type: "upload", text: "posted a new video in Travel", hoursAgo: 30, videoId: "travel-2" },
-  { id: "n7", creatorId: "c12", type: "follow", text: "started following you", hoursAgo: 52 },
-];

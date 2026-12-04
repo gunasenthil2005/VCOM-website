@@ -24,6 +24,7 @@ async function purge(userId: mongoose.Types.ObjectId) {
     M.Vote.deleteMany({ userId }),
     M.Bookmark.deleteMany({ userId }),
     M.Follower.deleteMany({ $or: [{ followerId: userId }, { followingId: userId }] }),
+    M.FollowRequest.deleteMany({ $or: [{ senderId: userId }, { receiverId: userId }] }),
     M.BlockedUser.deleteMany({ $or: [{ userId }, { blockedId: userId }] }),
     M.Message.updateMany({ senderId: userId }, { body: "", media: [], deletedForEveryoneAt: new Date() }),
     M.Notification.deleteMany({ $or: [{ userId }, { actorId: userId }] }),

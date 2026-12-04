@@ -57,6 +57,25 @@ followerSchema.index({ followerId: 1, followingId: 1 }, { unique: true });
 followerSchema.index({ followingId: 1, status: 1, createdAt: -1 });
 export const Follower = model<InferSchemaType<typeof followerSchema>>("Follower", followerSchema);
 
+/* follow_requests ------------------------------------------------------ */
+export const FOLLOW_REQUEST_STATUSES = ["pending", "accepted", "rejected", "cancelled"] as const;
+const followRequestSchema = new Schema(
+  {
+    senderId: { type: ObjectId, ref: "User", required: true },
+    receiverId: { type: ObjectId, ref: "User", required: true },
+    status: { type: String, enum: FOLLOW_REQUEST_STATUSES, default: "pending", required: true },
+    createdAt: { type: Date, default: () => new Date() },
+    respondedAt: { type: Date, default: null },
+  },
+  { collection: "follow_requests", versionKey: false },
+);
+// At most one pending request per pair — duplicates are rejected by the database itself.
+followRequestSchema.index({ senderId: 1, receiverId: 1 }, { unique: true, partialFilterExpression: { status: "pending" } });
+followRequestSchema.index({ receiverId: 1, status: 1, createdAt: -1 });
+followRequestSchema.index({ senderId: 1, createdAt: -1 });
+export type FollowRequestDoc = InferSchemaType<typeof followRequestSchema> & { _id: mongoose.Types.ObjectId };
+export const FollowRequest = model<FollowRequestDoc>("FollowRequest", followRequestSchema);
+
 /* blocked_users -------------------------------------------------------- */
 const blockedSchema = new Schema(
   {
@@ -110,7 +129,7 @@ export const Message = model<MessageDoc>("Message", messageSchema);
 
 /* notifications -------------------------------------------------------- */
 export const NOTIFICATION_TYPES = [
-  "follow", "like", "comment", "reply", "mention", "message", "community", "moderation",
+  "follow", "follow_request", "follow_accepted", "like", "comment", "reply", "mention", "message", "community", "moderation",
   "password_changed", "new_login", "suspicious_activity",
 ] as const;
 const notificationSchema = new Schema(
@@ -121,13 +140,19 @@ const notificationSchema = new Schema(
     targetType: { type: String, default: null },
     targetId: { type: ObjectId, default: null },
     text: { type: String, maxlength: 300, required: true },
+    /** Short excerpt of what happened (e.g. the comment), shown under the notification. */
+    preview: { type: String, maxlength: 140 },
+    /** One notification per event: e.g. "like:<actor>:<post>". Unique when set, so retries never duplicate. */
+    dedupeKey: { type: String, maxlength: 120 },
     readAt: { type: Date, default: null },
     createdAt: { type: Date, default: () => new Date() },
   },
   { collection: "notifications", versionKey: false },
 );
+notificationSchema.index({ dedupeKey: 1 }, { unique: true, partialFilterExpression: { dedupeKey: { $type: "string" } } });
 notificationSchema.index({ userId: 1, createdAt: -1 });
 notificationSchema.index({ userId: 1, readAt: 1 });
+notificationSchema.index({ userId: 1, type: 1, _id: -1 }); // category lists, newest first
 notificationSchema.index({ createdAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 180 });
 export type NotificationDoc = InferSchemaType<typeof notificationSchema> & { _id: mongoose.Types.ObjectId };
 export const Notification = model<NotificationDoc>("Notification", notificationSchema);

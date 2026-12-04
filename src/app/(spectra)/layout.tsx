@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth/session";
 import { getMeSummary } from "@/services/profile";
 import { CurrentUserProvider } from "@/spectra/context/CurrentUser";
+import { NotificationsProvider } from "@/spectra/context/Notifications";
+import { unreadCount } from "@/services/notifications";
 import "./globals.css";
 
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
@@ -36,12 +38,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   if (!auth) redirect("/auth/login");
   const me = await getMeSummary(auth.user._id);
   if (!me) redirect("/auth/login");
+  const unread = await unreadCount(auth.user._id);
 
   return (
     <html lang="en" className={`${sora.variable} ${manrope.variable}`}>
       <body className="min-h-dvh">
         <CurrentUserProvider initial={me}>
-          <AppProvider>{children}</AppProvider>
+          <NotificationsProvider initialUnread={unread}>
+            <AppProvider>{children}</AppProvider>
+          </NotificationsProvider>
         </CurrentUserProvider>
       </body>
     </html>

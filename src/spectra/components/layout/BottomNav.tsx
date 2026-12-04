@@ -4,11 +4,13 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/spectra/lib/utils";
+import { useNotifications } from "@/spectra/context/Notifications";
 import { isActive, NAV_ITEMS } from "./navItems";
 
 /** Mobile bottom navigation. Upload is the raised centre action. */
 export function BottomNav() {
   const pathname = usePathname();
+  const { unread } = useNotifications();
 
   return (
     <nav
@@ -40,7 +42,7 @@ export function BottomNav() {
               >
                 <span className="relative">
                   <Icon className={cn("h-[22px] w-[22px]", active && "text-accent-soft")} strokeWidth={active ? 2.4 : 2} />
-                  {item.href === "/notifications" && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-hot-pink" />}
+                  {item.href === "/notifications" && unread > 0 && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-hot-pink" />}
                 </span>
                 {item.label === "Notifications" ? "Alerts" : item.label}
                 {active && (

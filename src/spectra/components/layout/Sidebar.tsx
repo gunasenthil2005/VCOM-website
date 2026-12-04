@@ -5,7 +5,8 @@ import { SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/spectra/context/AppProvider";
-import { getCategory, notifications } from "@/spectra/lib/data";
+import { getCategory } from "@/spectra/lib/data";
+import { useNotifications } from "@/spectra/context/Notifications";
 import { cn } from "@/spectra/lib/utils";
 import { Logo, LogoMark } from "./Logo";
 import { isActive, NAV_ITEMS } from "./navItems";
@@ -14,6 +15,7 @@ import { isActive, NAV_ITEMS } from "./navItems";
 export function Sidebar() {
   const pathname = usePathname();
   const { interests } = useApp();
+  const { unread } = useNotifications();
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-20 flex-col border-r border-white/[0.06] bg-ink-900/80 backdrop-blur-xl md:flex lg:w-64">
@@ -48,14 +50,14 @@ export function Sidebar() {
               {active && <span className="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-accent shadow-[0_0_12px_#9b5cff]" />}
               <span className="relative">
                 <Icon className={cn("h-[22px] w-[22px]", active && "text-accent-soft")} strokeWidth={active ? 2.4 : 2} />
-                {item.href === "/notifications" && (
+                {item.href === "/notifications" && unread > 0 && (
                   <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-hot-pink ring-2 ring-ink-900" />
                 )}
               </span>
               <span className="relative hidden lg:inline">{item.label}</span>
-              {item.href === "/notifications" && (
+              {item.href === "/notifications" && unread > 0 && (
                 <span className="relative ml-auto hidden rounded-full bg-hot-pink/20 px-2 py-0.5 text-[10px] font-bold text-pink-300 lg:inline">
-                  {notifications.length}
+                  {unread > 99 ? "99+" : unread}
                 </span>
               )}
             </Link>
